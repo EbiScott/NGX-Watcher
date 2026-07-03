@@ -1,0 +1,30 @@
+[project]
+name = "ngx-watcher"
+version = "0.1.0"
+description = "Rule-based NGX market watcher: dividend calendar, technical signals, fundamentals screening and news alerts over Telegram. Decision support only - it never trades."
+requires-python = ">=3.12"
+dependencies = [
+    "python-telegram-bot>=22.8,<23",
+    "httpx>=0.27,<1.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3,<3.0",
+    "pandas>=2.2,<4.0",
+    "feedparser>=6.0.11,<7",
+    "libsql>=0.1.11,<0.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+ngx-watcher = "ngx_watcher.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["ngx_watcher*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

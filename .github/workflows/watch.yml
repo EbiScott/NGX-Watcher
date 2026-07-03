@@ -1,0 +1,63 @@
+# NGX Watcher - scheduled batch runs on GitHub Actions (free on public repos).
+#
+# Realities of Actions cron worth knowing:
+# - times are UTC (WAT = UTC+1 year-round, no DST);
+# - 5-minute minimum interval, and delays of 5-30 min under load are NORMAL
+#   - fine for us, the bot re-reads state from Turso every run;
+# - scheduled workflows are DISABLED after 60 days without repo activity;
+#   an occasional commit (or re-enabling in the Actions tab) keeps it alive.
+
+name: NGX Watcher
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"     # poll: market + news + pending Telegram commands
+    - cron: "10 15 * * 1-5"    # digest: 16:10 WAT, weekdays (NGX closes 16:00)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which job to run
+        type: choice
+        options: [poll, digest]
+        default: poll
+
+# Never let two runs write concurrently; queue instead.
+concurrency:
+  group: ngx-watcher
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        run: pip install .
+
+      - name: Pick job for this trigger
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "job=${{ inputs.job }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "10 15 * * 1-5" ]; then
+            echo "job=digest" >> "$GITHUB_OUTPUT"
+          else
+            echo "job=poll" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run ${{ steps.pick.outputs.job }}
+        env:
+          MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: python -m ngx_watcher ${{ steps.pick.outputs.job }}
