@@ -22,7 +22,7 @@ from ngx_watcher.engines import dividends as div_engine
 from ngx_watcher.engines import fundamentals as fund_engine
 from ngx_watcher.engines import technical as tech_engine
 from ngx_watcher.engines.news import NewsWatcher
-from ngx_watcher.ingestion.mansa import MansaClient
+from ngx_watcher.ingestion.ngn_market import NGNMarketClient
 from ngx_watcher.ingestion.mock import MockClient
 from ngx_watcher.models import Signal
 from ngx_watcher.notify import ConsoleNotifier, TelegramNotifier
@@ -56,10 +56,10 @@ class App:
 
         if settings.mock_mode:
             self.client = MockClient(NGX30_SEED)
-            log.warning("MOCK MODE - synthetic market data (no MANSA_API_KEY "
+            log.warning("MOCK MODE - synthetic market data (no NGN_MARKET_API_KEY "
                         "set, or USE_MOCK_DATA=true)")
         else:
-            self.client = MansaClient(settings, budget_store=self.settings_repo)
+            self.client = NGNMarketClient(settings, budget_store=self.settings_repo)
 
         self.news_http = httpx.AsyncClient(
             timeout=settings.http_timeout_seconds,
@@ -132,8 +132,8 @@ class App:
             log.warning("Market poll returned no quotes (budget, outage, or "
                         "shape mismatch) - engines will run on stored data")
 
-        # Dividends: returns [] until Mansa ships the endpoint; also fed by
-        # /div add and mock mode. New rows get a digest note.
+        # Dividends: the free NGN Market plan has no structured dividend
+        # endpoint; rows still arrive via /div add and the news watcher.
         for event in await self.client.get_dividends():
             if self.dividends.add(event):
                 signals.append(div_engine.new_declaration_signal(

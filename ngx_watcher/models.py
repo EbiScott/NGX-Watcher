@@ -2,9 +2,9 @@
 
 Pydantic v2 models validate at the system boundary (API responses, user
 input) so the rest of the code can trust its inputs. `AliasChoices` makes the
-API models tolerant of key-name differences: Mansa's documented examples use
-`price` on one endpoint and `close` on another, and we have not yet verified
-the live bulk-quote payload against a real key.
+API models tolerant of key-name differences: NGN Market's company list uses
+`price_change_percent`, `day_high` and `day_low`, while other endpoints may
+use shorter names. `AliasChoices` absorbs that drift.
 """
 
 from __future__ import annotations
@@ -28,11 +28,19 @@ class Quote(BaseModel):
     )
     price: float | None = Field(
         default=None,
-        validation_alias=AliasChoices("price", "close", "last", "last_price"),
+        validation_alias=AliasChoices(
+            "price", "close", "last", "last_price", "current_price"
+        ),
     )
-    open: float | None = None
-    high: float | None = None
-    low: float | None = None
+    open: float | None = Field(
+        default=None, validation_alias=AliasChoices("open", "day_open")
+    )
+    high: float | None = Field(
+        default=None, validation_alias=AliasChoices("high", "day_high")
+    )
+    low: float | None = Field(
+        default=None, validation_alias=AliasChoices("low", "day_low")
+    )
     previous_close: float | None = Field(
         default=None, validation_alias=AliasChoices("previous_close", "prev_close")
     )
@@ -40,7 +48,8 @@ class Quote(BaseModel):
     change_pct: float | None = Field(
         default=None,
         validation_alias=AliasChoices(
-            "change_pct", "change_percentage", "changePercentage"
+            "change_pct", "change_percentage", "changePercentage",
+            "price_change_percent",
         ),
     )
     market_cap: float | None = Field(

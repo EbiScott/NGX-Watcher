@@ -55,7 +55,7 @@ jobs:
 
       - name: Run ${{ steps.pick.outputs.job }}
         env:
-          MANSA_API_KEY: ${{ secrets.MANSA_API_KEY }}
+          NGN_MARKET_API_KEY: ${{ secrets.NGN_MARKET_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}

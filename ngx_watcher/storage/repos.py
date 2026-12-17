@@ -257,7 +257,7 @@ class AlertRepo:
 
 class SettingsRepo:
     """Key/value store. Because it lives in Turso, values persist across
-    ephemeral CI runners - the Mansa daily budget counter, the Telegram
+    ephemeral CI runners - the NGN Market daily budget counter, the Telegram
     update offset and the owner chat id all rely on that."""
 
     def __init__(self, db: Db) -> None:

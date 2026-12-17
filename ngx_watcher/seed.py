@@ -2,10 +2,10 @@
 
 The watchlist below approximates the NGX 30 index constituents (the
 exchange's 30 largest / most liquid names, all generally available on Bamboo
-and Trove). Mansa Markets does not expose index *constituents* via API, so
-this is a hand-maintained snapshot - a known v1 simplification. It only
-matters on first run: after that the watchlist lives in the database and is
-edited with /watchlist add|remove in Telegram.
+and Trove). NGN Market does not expose index *constituents* via API, so this
+is a hand-maintained snapshot - a known v1 simplification. It only matters on
+first run: after that the watchlist lives in the database and is edited with
+/watchlist add|remove in Telegram.
 """
 
 # (symbol, company name, sector)

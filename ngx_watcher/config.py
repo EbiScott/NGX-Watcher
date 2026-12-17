@@ -21,14 +21,15 @@ class Settings(BaseSettings):
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
     )
 
-    # --- Mansa Markets ---
-    mansa_api_key: str = ""
-    mansa_base_url: str = "https://www.mansaapi.com"
-    # Free tier allows 100/day; we stop ourselves a little early so a bug can
-    # never burn the whole quota. The counter lives in the database, so it is
-    # shared across ephemeral CI runners.
-    mansa_daily_request_budget: int = 90
-    mansa_requests_per_minute: int = 10
+    # --- NGN Market ---
+    ngn_market_api_key: str = ""
+    ngn_market_base_url: str = "https://api.ngnmarket.com/v1"
+    # Free tier allows 3,000 calls/month (30/minute). The bot polls once per
+    # 30-minute run, so a 90/day ceiling leaves room for retries without ever
+    # approaching the monthly quota. The counter lives in the database, so it
+    # is shared across ephemeral CI runners.
+    ngn_market_daily_request_budget: int = 90
+    ngn_market_requests_per_minute: int = 30
 
     # --- Telegram ---
     telegram_bot_token: str = ""
@@ -56,4 +57,4 @@ class Settings(BaseSettings):
     @property
     def mock_mode(self) -> bool:
         """Run on synthetic data when explicitly asked, or when no key exists."""
-        return self.use_mock_data or not self.mansa_api_key
+        return self.use_mock_data or not self.ngn_market_api_key

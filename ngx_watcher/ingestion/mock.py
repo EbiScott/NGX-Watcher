@@ -36,7 +36,8 @@ class MockClient:
     def __init__(self, seed_rows: list[tuple[str, str, str]]) -> None:
         self._meta = {sym: (name, sector) for sym, name, sector in seed_rows}
         self._symbols = [sym for sym, _, _ in seed_rows]
-        self.requests_used_today = 0  # mirrors MansaClient's reporting API
+        self.requests_used_today = 0  # mirrors NGNMarketClient's reporting API
+        self.calls_remaining = None
 
     def _series(self, symbol: str, days: int, end: date) -> list[PriceBar]:
         rng = random.Random(f"ngx-mock:{symbol}")

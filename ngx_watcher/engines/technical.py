@@ -48,9 +48,9 @@ def evaluate(symbol: str, df: pd.DataFrame, th: dict) -> list[Signal]:
     """Run all technical rules for one symbol over its daily bars.
 
     `df`: columns close/volume, index = YYYY-MM-DD strings, oldest first.
-    Returns [] while there is not enough history - on Mansa's free tier
-    history accumulates one bar per trading day, so the technical engine
-    simply stays quiet during the warm-up weeks.
+    Returns [] while there is not enough history - daily bars are a paid
+    NGN Market feature, so on the free plan history accumulates one bar per
+    trading day and the technical engine stays quiet during the warm-up weeks.
     """
     signals: list[Signal] = []
     period = int(th["rsi_period"])

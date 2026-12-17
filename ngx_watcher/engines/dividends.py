@@ -1,10 +1,8 @@
 """Dividend calendar rules.
 
-Data reality (July 2026): Mansa's dividends endpoint is announced but not
-live, so rows in the dividends table arrive from three places - the API
-client (which starts returning data the day the endpoint ships), manual
-entry via the Telegram command /div add, and the mock client. The rules
-below do not care where a row came from.
+Data reality: dividends are a paid NGN Market endpoint, so rows in the
+dividends table arrive from manual entry via /div add and from the mock
+client. The rules below do not care where a row came from.
 
 Yield note: the number computed here is amount / latest close for a single
 declared payout - deliberately NOT annualised, because Nigerian companies

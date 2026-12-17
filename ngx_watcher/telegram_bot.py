@@ -208,15 +208,21 @@ class CommandProcessor:
     async def _cmd_status(self, chat_id: str, _: list[str]) -> None:
         a = self.app
         counts = a.alert_repo.counts()
-        mode = "MOCK (synthetic data)" if a.settings.mock_mode else "LIVE (Mansa Markets)"
+        mode = "MOCK (synthetic data)" if a.settings.mock_mode else "LIVE (NGN Market)"
+        quota = a.client.calls_remaining
+        quota_line = (
+            f"NGN Market quota left: {quota}"
+            if quota is not None
+            else f"API requests today: {a.client.requests_used_today}"
+                 f"/{a.settings.ngn_market_daily_request_budget}"
+        )
         lines = [
             f"Mode: <b>{mode}</b>",
             f"Storage: {a.db.driver}",
             f"Watchlist: {len(a.watchlist.symbols())} symbols",
             f"Price rows: {a.prices.total_rows()}",
             f"Alerts: {counts['total']} total, {counts['pending']} queued for digest",
-            f"API requests today: {a.client.requests_used_today}"
-            f"/{a.settings.mansa_daily_request_budget}",
+            quota_line,
             f"Last market poll: {a.settings_repo.get('last_market_poll', 'never')}",
             f"Last news poll: {a.settings_repo.get('last_news_poll', 'never')}",
         ]

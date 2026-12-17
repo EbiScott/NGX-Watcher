@@ -20,8 +20,8 @@ market close for everything else.
   DB, free tier) so state — price history, sent-alert dedup ledger,
   watchlist, thresholds — survives between ephemeral CI runners. Locally,
   with no Turso env vars set, the exact same code uses a plain SQLite file.
-- **Data**: Mansa Markets free tier (100 req/day — one bulk request fetches
-  the whole exchange), Google News RSS, Telegram Bot API.
+- **Data**: NGN Market free tier (3,000 calls/month, 30/minute — one bulk
+  request fetches the whole exchange), Google News RSS, Telegram Bot API.
 
 ## Quick start (local, Windows)
 
@@ -47,11 +47,11 @@ python -m ngx_watcher digest   # commands + daily digest
 - **Telegram**: [@BotFather](https://t.me/BotFather) → `/newbot` → copy the
   token. Send your bot `/start` once — the first chat to do so becomes the
   owner and receives all alerts.
-- **Mansa Markets**: self-serve key from
-  [mansamarkets.com/developers](https://mansamarkets.com/developers)
-  (free tier: 100 requests/day — the bot budgets itself to 90, and the
-  counter lives in Turso so it holds across runs). Until a key is set, the
-  bot runs in **mock mode** on deterministic synthetic data.
+- **NGN Market**: self-serve key from
+  [ngnmarket.com/developer](https://ngnmarket.com/developer)
+  (free tier: 3,000 calls/month, 30/minute — the bot budgets itself to 90
+  per day, and the counter lives in Turso so it holds across runs). Until a
+  key is set, the bot runs in **mock mode** on deterministic synthetic data.
 - **Turso**: create a free database (`turso db create ngx-watcher`), then
   `turso db show --url ngx-watcher` and `turso db tokens create ngx-watcher`
   give you `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
@@ -60,7 +60,7 @@ python -m ngx_watcher digest   # commands + daily digest
 
 1. Push this repo to GitHub as a **public** repo (free Actions minutes).
 2. Repo → Settings → Secrets and variables → Actions → add:
-   `MANSA_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
+   `NGN_MARKET_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
    `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
 3. That's it — `.github/workflows/watch.yml` polls every 30 minutes and
    sends the digest 16:10 WAT on weekdays. The Actions tab's
@@ -92,7 +92,7 @@ ngx_watcher/
 ├── config.py          .env / CI secrets -> typed Settings
 ├── models.py          Pydantic domain models (Quote, Signal, ...)
 ├── seed.py            NGX 30 seed list, news aliases, default thresholds
-├── ingestion/         Mansa API client (rate-limited, budgeted) + mock twin
+├── ingestion/         NGN Market client (rate-limited, budgeted) + mock twin
 ├── storage/           Db adapter (Turso libSQL / local sqlite3) + one
 │                      repository class per table
 ├── engines/           the four rule engines (technical, dividends,
@@ -103,13 +103,12 @@ ngx_watcher/
 └── app.py             composition root + the three run modes
 ```
 
-Data-source realities baked into the design (July 2026): quotes come from
-**one bulk request** per poll (all NGX stocks) to respect the 100/day free
-tier; historical OHLCV is a paid Mansa feature, so on the free tier price
-history **accumulates from daily polls** and technical signals stay quiet
-during the warm-up weeks; Mansa's dividends endpoint is announced but not
-yet live, so dividends arrive via `/div add`, the news watcher, and (once
-it ships) the API client that is already pointed at it.
+Data-source realities baked into the design: quotes come from **one bulk
+request** per poll (all NGX stocks) to stay well inside the 3,000/month
+free tier; historical OHLCV is a paid NGN Market feature, so on the free
+plan price history **accumulates from daily polls** and technical signals
+stay quiet during the warm-up weeks; dividends are also paid, so they
+arrive via `/div add` and the news watcher.
 
 ## Tests
 
